@@ -103,8 +103,16 @@ document.getElementById('f').addEventListener('submit', async function (ev) {
     e.textContent = 'Пароль не подошёл.';
   }
 });
-(function () {
+(async function () {
   var s = null;
+  var h = location.hash.match(/^#k=(.+)$/);
+  if (h) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    try {
+      var hs = await derive(decodeURIComponent(h[1]).trim());
+      if (await get(await keys(hs), '__check__')) { try { localStorage.setItem('msv', hs); } catch (e) {} }
+    } catch (e) {}
+  }
   try { s = localStorage.getItem('msv'); } catch (e) {}
   if (!s) { show('Рабочие материалы', 'Вход только для команды.', true); return; }
   open(s).catch(function () {
